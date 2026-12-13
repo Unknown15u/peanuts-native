@@ -46,8 +46,6 @@ Frame generation: transient title-screen corruption (green/red/yellow) on first 
 ## Rendering
 
 - The game sets NVN near depth to zero.
-- **Resolved: missing character preview.** The preview's vertex streams declared a range beyond their pool, and the host skipped the draws even though their fetches fit. The rebuilt renderer drew the character in the same menu. [A vertex stream bound past its memory pool](../../../docs/reference/rendering.md#a-vertex-stream-bound-past-its-memory-pool).
-- **Resolved on Mac: black loading screen and flickering title.** The same oversized binding affected the indexed UI draws and caused the startup draw warning. Captures show the game submitting the UI draws even on black frames. The renderer now checks the mapped vertex range using the CPU-readable indices. The loading indicator and title render again. [A vertex stream bound past its memory pool](../../../docs/reference/rendering.md#a-vertex-stream-bound-past-its-memory-pool).
 - **Open on Android (PanVK): light sources render as a large flickering blue glow.** See [Status](#status).
 
 ## Mac testing
@@ -58,7 +56,7 @@ Press A on the title to reach Play and New Game. Hold B to skip the opening cine
 
 ## Frame rate
 
-Snowdrop requests NVN present interval 2 (30 fps at 60 Hz). The profile uses the host's existing display pacing to default to 60 fps. The launcher's **Frame rate** setting can restore 30 fps. [Present interval in display mode](../../../docs/reference/frame-rate.md#a-present-interval-that-is-the-games-only-limit-in-display-mode).
+Snowdrop requests NVN present interval 2 (30 fps at 60 Hz). The profile uses the host's existing display pacing to default to 60 fps.
 
 On the Apple M6 Mac mini, 1.05 reached about 60 fps through most of the opening, with a brief dip before returning to 60 fps. The original timing held about 30 fps. The visible Mac playtest reported no timing problems. The updated Mac bundle was checked at startup with both frame-rate settings. iOS has not been tested at 60 fps.
 
@@ -71,7 +69,6 @@ The unsigned separate-RomFS IPA builds all 4,614 shaders and includes the six DL
 - [Shader records in Snowdrop SDF data slices](../../../docs/reference/shaders.md#shader-records-in-snowdrop-sdf-data-slices): bare zlib cache files.
 - [Separate virtual ranges in Snowdrop's page allocator](../../../docs/reference/memory.md#separate-virtual-ranges-in-snowdrops-page-allocator).
 - [NVN command buffer control memory](../../../docs/reference/nvn-objects.md#control-memory-capacity-queries).
-- [A vertex stream bound past its memory pool](../../../docs/reference/rendering.md#a-vertex-stream-bound-past-its-memory-pool).
 - [A save folder that cannot clone directories](../../../docs/reference/services.md#a-save-folder-that-cannot-clone-directories).
 - [A hand-copied RomFS.img is not found on iOS](../../../docs/reference/packing.md#a-hand-copied-romfsimg-is-not-found-on-ios).
 
