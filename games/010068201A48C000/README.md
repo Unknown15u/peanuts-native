@@ -1,5 +1,6 @@
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 # The Mortuary Assistant (`010068201A48C000`)
+<!-- games table row: sdk=17.5.8 | engine=Unity 2022.3.28f1 IL2CPP, FMOD | comment=PEANUTS: a Peanuts Native profile; tested on Android (POCO X7 Pro, PanVK) -->
 
 Update 1.0.8 (v524288) over the base game. SDK 17.5.8. Unity 2022.3.28f1 IL2CPP on NVN, FMOD audio (9 banks). Modules `main`, `subsdk0` (the movie module, `NintendoSDK_movie`) and `sdk`. No DLC.
 
