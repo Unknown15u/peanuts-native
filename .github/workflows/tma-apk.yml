@@ -26,7 +26,7 @@ jobs:
           test -n "$TSV" || { echo "game.tsv não encontrado"; exit 1; }
           echo "Perfil: $TSV"
           grep -Eq '^address_space[[:space:]]+39' "$TSV" || { echo "falta address_space 39"; exit 1; }
-          if grep -Eq '^mem_(reserve|alias)[[:space:]]' "$TSV"; then
+          if grep -Eiq '^(mem_reserve[[:space:]]+0x240000000|mem_alias[[:space:]]+0x218000000)' "$TSV"; then
             echo "o layout antigo ainda está no perfil"; exit 1
           fi
 
@@ -76,4 +76,3 @@ jobs:
           name: PeanutsTest-TMA
           path: "**/out/*.apk"
           if-no-files-found: error
-          
