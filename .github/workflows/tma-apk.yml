@@ -1,0 +1,79 @@
+name: APK de teste (Mortuary Assistant)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [mortuary-assistant-010068201A48C000]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      TITLE: 010068201A48C000
+      NDK: 28.2.13676358
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Conferir o layout de memória
+        run: |
+          TSV=$(find . -path "*/$TITLE/game.tsv" | head -n1)
+          test -n "$TSV" || { echo "game.tsv não encontrado"; exit 1; }
+          echo "Perfil: $TSV"
+          grep -Eq '^address_space[[:space:]]+39' "$TSV" || { echo "falta address_space 39"; exit 1; }
+          if grep -Eq '^mem_(reserve|alias)[[:space:]]' "$TSV"; then
+            echo "o layout antigo ainda está no perfil"; exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Ferramentas e NDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsh ninja-build cmake spirv-tools
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+
+      - name: Chave de assinatura (opcional)
+        env:
+          KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+          fi
+
+      - name: Preparar o empacotador do app
+        run: |
+          STAGE_SH=$(find . -name ondevice-stage.sh | head -n1)
+          test -n "$STAGE_SH" || { echo "ondevice-stage.sh não encontrado"; exit 1; }
+          zsh "$STAGE_SH" "$RUNNER_TEMP/packer" all
+
+      - name: Compilar o APK
+        run: |
+          GRADLEW=$(find . -name gradlew -path '*app*' | head -n1)
+          test -n "$GRADLEW" || { echo "gradlew não encontrado"; exit 1; }
+          cd "$(dirname "$GRADLEW")"
+          ./gradlew apk \
+            -PnxPackStage="$RUNNER_TEMP/packer/stage" \
+            -PnxApp=peanuts -PnxAppId=peanutstest \
+            -PnxGames="$TITLE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PeanutsTest-TMA
+          path: "**/out/*.apk"
+          if-no-files-found: error
+          
